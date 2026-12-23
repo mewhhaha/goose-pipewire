@@ -57,6 +57,7 @@ fn set_error(c: Connection&, text: const u8[:]) {
 // Connects to `name`, a socket in the runtime directory or an absolute path.
 // An empty name means the user's own server.
 fn connect(c: Connection&, name: const u8[:], application: const u8[:]) -> bool {
+    reset(c);
     var path: u8[>..] = [];
     var chosen: u8[>..] = [];
     chosen.append(name);
@@ -81,9 +82,23 @@ fn connect(c: Connection&, name: const u8[:], application: const u8[:]) -> bool 
     return connect_fd(c, fd as i32, application);
 }
 
+// Makes a connection that was used before as good as new.
+fn reset(c: Connection&) {
+    close(c);
+    c.incoming.clear();
+    c.outgoing.clear();
+    c.sequence = 0;
+    c.next_id = 2;
+    c.generation = 0;
+    c.generation_sent = 0;
+    c.done = -1;
+    c.error.clear();
+}
+
 // Takes over a socket that is already connected, such as the one that the
 // desktop portal hands out for screen capture.
 fn connect_fd(c: Connection&, fd: i32, application: const u8[:]) -> bool {
+    reset(c);
     c.fd = fd;
     var b: u8[>..] = [];
     let hello = begin_struct(b);
@@ -106,6 +121,7 @@ fn connect_fd(c: Connection&, fd: i32, application: const u8[:]) -> bool {
     return flush(c);
 }
 
+// `c.error` stays readable until the next `connect`.
 fn close(c: Connection&) {
     for m in c.memory { sys_close(m.fd); }
     c.memory.clear();
