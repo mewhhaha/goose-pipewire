@@ -23,6 +23,6 @@ jobs:
       - run: >
           sudo apt-get update && sudo apt-get install -y clang dbus-daemon libatomic1 libpipewire-0.3-dev
           pipewire pipewire-bin python3-dbus python3-gi wireplumber
-      - run: ./build.sh src/capture.goose tests/hold.goose tests/both.goose tests/hostile.goose
+      - run: ./build.sh src/capture.goose tests/hold.goose tests/both.goose tests/reuse.goose tests/hostile.goose
       - run: ./tests/build_source.sh
       - run: /usr/bin/python3 tests/test.py

@@ -21,7 +21,7 @@ Install the packages that [test.yml](.github/workflows/test.yml) lists, then
 run this at both `GOOSE_OPT=-O0` and `-O2`:
 
 ```sh
-./build.sh src/capture.goose tests/hold.goose tests/both.goose tests/hostile.goose
+./build.sh src/capture.goose tests/hold.goose tests/both.goose tests/reuse.goose tests/hostile.goose
 ./tests/build_source.sh
 /usr/bin/python3 tests/test.py
 ```

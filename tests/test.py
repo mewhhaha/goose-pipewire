@@ -134,6 +134,10 @@ class Capture(unittest.TestCase):
         result = self.server.run(str(ROOT / "build/both"), "screen", "microphone")
         self.assertRegex(result.stdout, "^ok\n", result.stderr)
 
+    def test_using_a_connection_again(self):
+        result = self.server.run(str(ROOT / "build/reuse"), "microphone")
+        self.assertEqual((result.returncode, result.stdout), (0, "ok\n"), result.stderr)
+
     def test_source_goes_away(self):
         for kind, amount in (("video", "100000"), ("audio", "100000000")):
             source = self.server.source(kind, "brief-" + kind)

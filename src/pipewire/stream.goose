@@ -201,6 +201,15 @@ fn create(c: Connection&, s: Stream&, p: Properties&, name: const u8[:], target:
         add(p, "node.dont-reconnect", "true");
         add(p, "node.dont-fallback", "true");
     }
+    // Nothing from an earlier capture may show up in this one.
+    s.samples.clear();
+    s.node = -1;
+    s.rate = 0;
+    s.format = 0;
+    s.width = 0;
+    s.height = 0;
+    s.frames = 0;
+    s.dropped = 0;
     s.id = new_id(c);
     var b: u8[>..] = [];
     let outer = begin_struct(b);
@@ -660,8 +669,8 @@ fn set_port_param(c: Connection&, s: Stream&, r: Reader&) -> const u8[:] {
 
 fn clear_buffers(s: Stream&, port: i64, mix: i64) {
     // A frame in this memory is gone, also for a caller that still has it.
-    if s.fresh.port == port && s.fresh.mix == mix { drop_frames(s); }
-    if s.lent.port == port && s.lent.mix == mix { drop_frames(s); }
+    if s.fresh.port == port && s.fresh.mix == mix { drop_fresh(s); }
+    if s.lent.port == port && s.lent.mix == mix { drop_lent(s); }
     var i: i64 = 0;
     while i < s.buffers.len {
         if s.buffers[i].port == port && s.buffers[i].mix == mix {
@@ -673,11 +682,13 @@ fn clear_buffers(s: Stream&, port: i64, mix: i64) {
     for &m in s.mixes { if m.port == port && m.id == mix { m.empty.clear(); } }
 }
 
-fn drop_frames(s: Stream&) {
+fn drop_fresh(s: Stream&) {
     var h = s.fresh;
     let_go(s, h);
     s.fresh = h;
-    h = s.lent;
+}
+fn drop_lent(s: Stream&) {
+    var h = s.lent;
     let_go(s, h);
     s.lent = h;
 }
@@ -1036,7 +1047,8 @@ fn stop(c: Connection&, s: Stream&) {
     }
     s.id = -1;
     s.running = false;
-    drop_frames(s);
+    drop_fresh(s);
+    drop_lent(s);
     for i in s.buffers.len { sys_unmap(s.buffers[i].info); sys_unmap(s.buffers[i].data); }
     s.buffers.clear();
     for &m in s.mixes { sys_unmap(m.io); }
