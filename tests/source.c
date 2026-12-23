@@ -118,7 +118,8 @@ int main(int argc, char **argv)
 	d.video = !strcmp(argv[1], "video");
 	d.shrink = argc > 3 && !strcmp(argv[3], "shrink");
 	d.same = argc > 3 && !strcmp(argv[3], "same");
-	d.w = 320; d.h = 200; d.ch = 2;
+	int large = argc > 3 && !strcmp(argv[3], "4k");
+	d.w = large ? 3840 : 320; d.h = large ? 2160 : 200; d.ch = 2;
 	d.loop = pw_main_loop_new(NULL);
 	struct pw_loop *l = pw_main_loop_get_loop(d.loop);
 	pw_loop_add_signal(l, SIGTERM, quit, &d);

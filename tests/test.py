@@ -18,9 +18,12 @@ CAPTURE = str(ROOT / "build/capture")
 
 def expected_frame(sequence, width, height):
     """What tests/source.c draws, inside its crop rectangle."""
+    ramp = bytes(range(256)) * (width // 64 + 2)
+    size = (width - 4) * 4
     rows = []
     for y in range(1, height - 1):
-        rows.append(bytes((sequence * 7 + x + y * 3) & 255 for x in range(8, (width - 2) * 4)))
+        start = (sequence * 7 + 8 + y * 3) & 255
+        rows.append(ramp[start:start + size])
     return b"".join(rows)
 
 
@@ -78,6 +81,11 @@ class Capture(unittest.TestCase):
 
     def test_video(self):
         self.assertEqual(self.frames("screen", "30"), [(316, 198)] * 30)
+
+    def test_video_4k(self):
+        source = self.server.source("video", "large", "4k")
+        self.assertEqual(self.frames("large", "10"), [(3836, 2158)] * 10)
+        self.server.stop(source)
 
     def test_video_by_serial(self):
         rows = [line.split("\t") for line in self.capture("list")[1].decode().splitlines()]

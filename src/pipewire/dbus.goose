@@ -187,10 +187,10 @@ fn socket_of(address: const u8[:], path: u8[>..]&) -> bool {
 fn bus_connect(b: Bus&, timeout_ms: i64) -> bool {
     var address: u8[>..] = [];
     var path: u8[>..] = [];
-    if env("DBUS_SESSION_BUS_ADDRESS", address) && address.len > 0 {
+    if sys_env("DBUS_SESSION_BUS_ADDRESS", address) {
         if !socket_of(address, path) { bus_error(b, "unsupported session bus address"); return false; }
     } else {
-        if !env("XDG_RUNTIME_DIR", path) || path.len == 0 { bus_error(b, "there is no session bus"); return false; }
+        if !sys_env("XDG_RUNTIME_DIR", path) { bus_error(b, "there is no session bus"); return false; }
         path.append("/bus");
     }
     let fd = sys_connect(path);

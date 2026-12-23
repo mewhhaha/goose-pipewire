@@ -13,7 +13,14 @@ samples. It talks to the PipeWire server directly and does not use libpipewire.
 
 ## Use
 
-Place [src/pipewire](src/pipewire) next to your program's main file.
+Place [src/pipewire](src/pipewire) next to your program's main file. Compile
+with `goosew`, and link with `wtime-aot` and the
+[Linux host](https://github.com/mewhhaha/goose-to-wasm/tree/main/host/linux) of
+goose-to-wasm, which makes the system calls. [build.sh](build.sh) has the exact
+commands. No C compiler is needed.
+
+Keep `--wasm-max-pages 8192` when you capture large screens: with the default,
+an array cannot hold a 4K frame and the program ends.
 
 ```goose
 import std;
@@ -78,9 +85,8 @@ then call `next_frame` and `next_audio` with a timeout of 0.
 
 ## Limits
 
-- Linux on x86-64, in a native build: `goosew --target native`, then Clang.
-  `wtime-aot` cannot open Unix sockets or map shared memory yet. Every system
-  call is in [sys.goose](src/pipewire/sys.goose), which is what has to change.
+- Linux on x86-64 only so far. The code does not depend on the processor, but
+  nobody has tested it on arm64.
 - No DMA-BUF. Frames that exist only on the graphics card are not offered to
   us, so the desktop copies them into ordinary memory first.
 - No playback, no virtual cameras or microphones, no volume control.
