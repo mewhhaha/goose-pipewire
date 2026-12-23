@@ -1,11 +1,13 @@
 # Contributing to goose-pipewire
 
-The library is Goose alone. C and Python may only appear in tests.
+The library is Goose alone, built with `goosew` and `wtime-aot`. C and Python
+may only appear in tests.
 
 ## Rules for the code
 
-- Only `src/pipewire/sys.goose` may call the operating system. Keep it small,
-  so that it can move to Wasm once `wtime-aot` can make those calls.
+- Only `src/pipewire/sys.goose` may call the operating system. Its `linux_`
+  functions come from `host/linux` in goose-to-wasm, which `build.sh` pins. A
+  new call has to be added there first.
 - Abort on mistakes in the caller's code. Report anything that the server, a
   source, the portal or the user can cause.
 - A source writes to the memory we read. Read each number from it once, and

@@ -61,10 +61,10 @@ fn connect(c: Connection&, name: const u8[:], application: const u8[:]) -> bool 
     var path: u8[>..] = [];
     var chosen: u8[>..] = [];
     chosen.append(name);
-    if chosen.len == 0 && !env("PIPEWIRE_REMOTE", chosen) { chosen.append("pipewire-0"); }
+    if chosen.len == 0 && !sys_env("PIPEWIRE_REMOTE", chosen) { chosen.append("pipewire-0"); }
     if chosen.len > 0 && chosen[0] != '/' {
-        if !env("PIPEWIRE_RUNTIME_DIR", path) || path.len == 0 {
-            if !env("XDG_RUNTIME_DIR", path) || path.len == 0 {
+        if !sys_env("PIPEWIRE_RUNTIME_DIR", path) {
+            if !sys_env("XDG_RUNTIME_DIR", path) {
                 set_error(c, "XDG_RUNTIME_DIR is not set");
                 return false;
             }
