@@ -32,9 +32,9 @@ unpack() {
 goosew_bin=${GOOSEW:-}
 host=${GOOSE_HOST:-}
 if [[ -z "$goosew_bin" || -z "$host" ]]; then
-    pkg=goose-to-wasm-v2026.6-22-linux-x64
-    unpack "https://github.com/mewhhaha/goose-to-wasm/releases/download/v2026.6-22/$pkg.tar.gz" \
-        b42e4dfcae2a3664d069baa04003865aae6afc3f0b48d37a785e15bb34334c49
+    pkg=goose-to-wasm-v2026.6-24-linux-x64
+    unpack "https://github.com/mewhhaha/goose-to-wasm/releases/download/v2026.6-24/$pkg.tar.gz" \
+        f7b77b426273f05e1e5e1770f23d1cf6910ba47cdbbda015a4072328cbe762d3
     goosew_bin=${goosew_bin:-$unpacked/$pkg/bin/goosew}
     host=${host:-$unpacked/$pkg/host/linux}
 fi
@@ -42,8 +42,8 @@ fi
 if [[ -n "${WTIME_AOT:-}" ]]; then
     wtime_bin="$WTIME_AOT"
 else
-    unpack "https://github.com/mewhhaha/wtime/releases/download/v0.18.43/wtime-aot-v0.18.43-x86_64-unknown-linux-gnu.tar.gz" \
-        f88f5f37256f60d567390ee7fde8b9b6e710b340927339b79a3afbccb4742983
+    unpack "https://github.com/mewhhaha/wtime/releases/download/v0.18.48/wtime-aot-v0.18.48-x86_64-unknown-linux-gnu.tar.gz" \
+        b04d8a053ab6a18cbed4049c69792f535a6c6da3633d1044148a8b2d0275e9df
     wtime_bin="$unpacked/wtime-aot"
 fi
 "$goosew_bin" "$host/x64.goose" --library --target wasm-direct --wasm-memory64 --wasm-fixed-regions \
