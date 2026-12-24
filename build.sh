@@ -29,13 +29,14 @@ unpack() {
     unpacked="$dir"
 }
 
-if [[ -n "${GOOSEW:-}" ]]; then
-    goosew_bin="$GOOSEW"
-else
-    pkg=goose-to-wasm-v2026.6-20-linux-x64
-    unpack "https://github.com/mewhhaha/goose-to-wasm/releases/download/v2026.6-20/$pkg.tar.gz" \
-        c354a565381baf6db98931e118c3edc817a9a3ba312c9a41d1fac07ed6f736c7
-    goosew_bin="$unpacked/$pkg/bin/goosew"
+goosew_bin=${GOOSEW:-}
+host=${GOOSE_HOST:-}
+if [[ -z "$goosew_bin" || -z "$host" ]]; then
+    pkg=goose-to-wasm-v2026.6-22-linux-x64
+    unpack "https://github.com/mewhhaha/goose-to-wasm/releases/download/v2026.6-22/$pkg.tar.gz" \
+        b42e4dfcae2a3664d069baa04003865aae6afc3f0b48d37a785e15bb34334c49
+    goosew_bin=${goosew_bin:-$unpacked/$pkg/bin/goosew}
+    host=${host:-$unpacked/$pkg/host/linux}
 fi
 
 if [[ -n "${WTIME_AOT:-}" ]]; then
@@ -44,26 +45,6 @@ else
     unpack "https://github.com/mewhhaha/wtime/releases/download/v0.18.43/wtime-aot-v0.18.43-x86_64-unknown-linux-gnu.tar.gz" \
         f88f5f37256f60d567390ee7fde8b9b6e710b340927339b79a3afbccb4742983
     wtime_bin="$unpacked/wtime-aot"
-fi
-if [[ -n "${GOOSE_HOST:-}" ]]; then
-    host="$GOOSE_HOST"
-else
-    # Three files of a repository whose archive is over a gigabyte.
-    commit=e2ec932f8361922b9cb1ec0bc2335ffce6475270
-    host="build/tools/host-$commit"
-    if [[ ! -d "$host" ]]; then
-        stage=$(mktemp -d build/tools/stage.XXXXXXXX)
-        mkdir "$stage/x64"
-        for file in x64.goose calls.goose x64/numbers.goose; do
-            curl -fsSL --retry 3 "https://raw.githubusercontent.com/mewhhaha/goose-to-wasm/$commit/host/linux/$file" -o "$stage/$file"
-        done
-        (cd "$stage" && sha256sum --check --status) <<'SUMS'
-e3097fd64c3338ee3e173f7ae4491b3b2be6789a090897a6cd1ee1e9cfecf926  x64.goose
-74e64560d281476a019353e293bfbae88aa267751a21779a95496b9b823de638  calls.goose
-7656c7d705d8643bc3cf46f1f5296b34eb9a18bb620da04661643d681c08b356  x64/numbers.goose
-SUMS
-        mv "$stage" "$host"
-    fi
 fi
 "$goosew_bin" "$host/x64.goose" --library --target wasm-direct --wasm-memory64 --wasm-fixed-regions \
     --wasm-max-pages 32 --wasm-outline -O2 -o build/host-x64.wasm

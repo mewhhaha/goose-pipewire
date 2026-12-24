@@ -165,7 +165,10 @@ class Capture(unittest.TestCase):
         log = pathlib.Path(portal.log)
         self.server.until(lambda: "ready" in log.read_text(), "the portal")
         try:
-            return self.capture("share", "3"), log.read_text()
+            result = self.capture("share", "3")
+            if behaviour == "share":   # the portal may handle Close after the program has ended
+                self.server.until(lambda: "closed" in log.read_text(), "the end of the session")
+            return result, log.read_text()
         finally:
             self.server.stop(portal)
 

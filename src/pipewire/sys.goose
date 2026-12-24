@@ -14,7 +14,7 @@ extern fn linux_getuid() -> i64;
 extern fn linux_environment() -> i64;
 extern fn linux_size(fd: i64) -> i64;
 extern fn linux_fcntl(fd: i64, op: i64, arg: i64) -> i64;
-extern fn linux_poll(records: i32[:], timeout_ms: i64) -> i64;
+extern fn linux_poll_us(records: i32[:], timeout_us: i64) -> i64;
 extern fn linux_connect_unix(path: const u8[:], flags: i64) -> i64;
 extern fn linux_send(data: const u8[:], fds: const i32[:], fd: i64, flags: i64) -> i64;
 extern fn linux_receive(out: u8[:], fds: i32[:], fd: i64, flags: i64) -> i64;
@@ -64,7 +64,7 @@ fn sys_wait(fds: const i32[:], ms: i64) -> i64 {
         records[2 * i] = fd;
         records[2 * i + 1] = 1;
     }
-    let n = linux_poll(records[..2 * fds.len], ms);
+    let n = linux_poll_us(records[..2 * fds.len], ms * 1000);
     if n < 0 { return n; }
     var ready: i64 = 0;
     for i in fds.len { if (records[2 * i + 1] >> 16) != 0 { ready |= 1 << i; } }
@@ -73,7 +73,7 @@ fn sys_wait(fds: const i32[:], ms: i64) -> i64 {
 
 fn wait_writable(fd: i32) -> bool {
     var record: i32[2] = [fd, 4];
-    return linux_poll(record[..], 5000) > 0;
+    return linux_poll_us(record[..], 5000 * 1000) > 0;
 }
 
 fn sys_close(fd: i32) { if fd >= 0 { let _ = linux_close(fd); } }
