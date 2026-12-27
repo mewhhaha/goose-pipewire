@@ -32,9 +32,9 @@ unpack() {
 goosew_bin=${GOOSEW:-}
 host=${GOOSE_HOST:-}
 if [[ -z "$goosew_bin" || -z "$host" ]]; then
-    pkg=goose-to-wasm-v2026.6-34-linux-x64
-    unpack "https://github.com/mewhhaha/goose-to-wasm/releases/download/v2026.6-34/$pkg.tar.gz" \
-        9abc61139cf2efe3eeb2a1800fade9225e68623037ec4792c837dda31b7f15a9
+    pkg=goose-to-wasm-v2026.6-35-linux-x64
+    unpack "https://github.com/mewhhaha/goose-to-wasm/releases/download/v2026.6-35/$pkg.tar.gz" \
+        3031d5fd6b13976c18bf4c27ea1fca973a9f5c173fd15617305a548939081695
     goosew_bin=${goosew_bin:-$unpacked/$pkg/bin/goosew}
     host=${host:-$unpacked/$pkg/host/linux}
 fi
