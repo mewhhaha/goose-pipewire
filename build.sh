@@ -32,9 +32,9 @@ unpack() {
 goosew_bin=${GOOSEW:-}
 host=${GOOSE_HOST:-}
 if [[ -z "$goosew_bin" || -z "$host" ]]; then
-    pkg=goose-to-wasm-v2026.6-37-linux-x64
-    unpack "https://github.com/mewhhaha/goose-to-wasm/releases/download/v2026.6-37/$pkg.tar.gz" \
-        20c57ea9def5ac68da7521bdf53628f5366e8768d2f73b4cd551da5e12e79f41
+    pkg=goose-to-wasm-v2026.6-38-linux-x64
+    unpack "https://github.com/mewhhaha/goose-to-wasm/releases/download/v2026.6-38/$pkg.tar.gz" \
+        efbd468fbd2cc6e44edb5dd160ad1f7e76eba443af3b6c393efabb214ffcbb9c
     goosew_bin=${goosew_bin:-$unpacked/$pkg/bin/goosew}
     host=${host:-$unpacked/$pkg/host/linux}
 fi
@@ -42,8 +42,8 @@ fi
 if [[ -n "${WTIME_AOT:-}" ]]; then
     wtime_bin="$WTIME_AOT"
 else
-    unpack "https://github.com/mewhhaha/wtime/releases/download/v0.18.61/wtime-aot-v0.18.61-x86_64-unknown-linux-gnu.tar.gz" \
-        c4983f7d27e3e46e32c82a49d00dee771cc86b3a91c55205e881f4ebd6b85ae9
+    unpack "https://github.com/mewhhaha/wtime/releases/download/v0.18.64/wtime-aot-v0.18.64-x86_64-unknown-linux-gnu.tar.gz" \
+        f6e4558d54bc3c5685dcefefd57b246b3f464a2d158b866e3129b80c4e23aa08
     wtime_bin="$unpacked/wtime-aot"
 fi
 "$goosew_bin" "$host/x64.goose" --library --target wasm-direct --wasm-memory64 --wasm-fixed-regions \
@@ -54,7 +54,7 @@ for source in "$@"; do
     name=${source##*/}
     name=${name%.goose}
     # A 4K frame is 32 MB, which the default budget of an array cannot hold.
-    "$goosew_bin" "$source" --target wasm-direct --wasm-memory64 --wasm-max-pages 8192 "$opt" -o "build/$name.wasm"
+    "$goosew_bin" "$source" --target wasm-direct --wasm-memory64 --wasm-max-pages 65535 "$opt" -o "build/$name.wasm"
     # Name the CPU level, or the result only runs on CPUs like the builder's.
     "$wtime_bin" "build/$name.wasm" --backend x64 --target-cpu x86-64-v3 --host build/host-x64.wasm -o "build/$name"
 done
