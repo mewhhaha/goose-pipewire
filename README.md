@@ -19,7 +19,7 @@ with `goosew`, and link with `wtime-aot` and the
 goose-to-wasm, which makes the system calls. [build.sh](build.sh) has the exact
 commands. No C compiler is needed.
 
-Keep `--wasm-max-pages 8192` when you capture large screens: with the default,
+Keep `--wasm-max-pages 65535` when you capture large screens: with the default,
 an array cannot hold a 4K frame and the program ends.
 
 ```goose
